@@ -1,0 +1,11 @@
+If:
+  PathMatch: '.*\.(c|h)'
+
+CompileFlags:
+  Compiler: clang
+  Add:
+    - --target=aarch64-none-elf
+    - -mcpu=cortex-a53
+    - -ffreestanding
+    - -std=c++23
+    - -xc
