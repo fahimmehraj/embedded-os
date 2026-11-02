@@ -1,11 +1,5 @@
 If:
-  PathMatch: '.*\.(c|h)'
+  PathMatch: '.*\.(cpp|h|hpp)'
 
 CompileFlags:
-  Compiler: clang
-  Add:
-    - --target=aarch64-none-elf
-    - -mcpu=cortex-a53
-    - -ffreestanding
-    - -std=c++23
-    - -xc
+  CompilationDatabase: build
