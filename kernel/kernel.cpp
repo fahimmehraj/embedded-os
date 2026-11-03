@@ -8,64 +8,32 @@ constexpr size_t DTB_CAPACITY = 0x40100000 - DTB_ADDR;
 
 void putchar(char c) { *uart = static_cast<uint8_t>(c); }
 
-void print(const char *text) {
-  while (*text != '\0')
-    putchar(*text++);
-}
-
-void print(fdt::byteslice text) {
-  for (uint8_t byte : text)
-    putchar(static_cast<char>(byte));
-}
-
-void dump_device_tree(const fdt::DtbView &tree) {
-  fdt::TokenCursor cursor{tree};
-
-  while (cursor.next()) {
-    switch (cursor.kind()) {
-    case fdt::TokenKind::BeginNode:
-      print("node: ");
-      if (cursor.node_name().empty())
-        print("/");
-      else
-        print(cursor.node_name());
-      putchar('\n');
-      break;
-
-    case fdt::TokenKind::Property:
-      print("prop: ");
-      print(cursor.property().name());
-      print(" value: ");
-      print(cursor.property().value());
-      putchar('\n');
-      break;
-
-    default:
-      break;
-    }
-  }
-
-  if (cursor.error() != nullptr) {
-    print("DTB parse error: ");
-    print(cursor.error());
-    putchar('\n');
-  }
+void print(fdt::String text) {
+  for (char c : text)
+    putchar(c);
 }
 
 extern "C" void kmain() {
   print("Hello world!\n");
 
-  fdt::byteslice memory{reinterpret_cast<const uint8_t *>(DTB_ADDR),
-                        DTB_CAPACITY};
+  fdt::Dtb tree;
 
-  fdt::DtbView tree;
-  if (!tree.open(memory)) {
-    print("DTB error: ");
+  if (!tree.open({reinterpret_cast<const uint8_t *>(DTB_ADDR), DTB_CAPACITY})) {
     print(tree.error());
-    putchar('\n');
     return;
   }
 
-  print("found device tree!\n");
-  dump_device_tree(tree);
+  if (auto uart = tree.find_node("/pl011@9000000")) {
+    const char *error = nullptr;
+
+    if (auto reg = uart->reg(&error)) {
+      for (auto entry : *reg) {
+        auto address = entry.address.as_value<uint64_t>();
+        // Break here and inspect address and entry.length.
+      }
+    }
+
+    if (error != nullptr)
+      print(error);
+  }
 }

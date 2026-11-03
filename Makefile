@@ -19,7 +19,7 @@ ARCH_FLAGS := --target=aarch64-none-elf -mcpu=cortex-a53
 CPPFLAGS := $(addprefix -I,$(INCLUDE_DIRS)) \
             -D_LIBCPP_FREESTANDING
 
-CXXFLAGS := -std=c++26 -ffreestanding -fno-exceptions -fno-rtti \
+CXXFLAGS := -std=c++26 -ffreestanding -nostdinc++ -fno-exceptions -fno-rtti \
             -mgeneral-regs-only -g -O0 -Wall -Wextra
 
 ASFLAGS := -g
